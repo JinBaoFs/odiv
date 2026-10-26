@@ -7,7 +7,7 @@ export type ProjectAction = {
 };
 
 export type ProjectItem = {
-  id: 'chaincatcher' | 'rootdata' | 'price-agent' | 'fomo-tool' | 'image-compressor' | 'dialect-world-dapp' | 'atb-dapp' | 'zz-admin';
+  id: 'chaincatcher' | 'rootdata' | 'liquid247-admin' | 'price-agent' | 'fomo-tool' | 'image-compressor' | 'dialect-world-dapp' | 'atb-dapp' | 'zz-admin';
   name: string;
   followerCount: number;
   date: string;
@@ -36,10 +36,21 @@ export const projects: ProjectItem[] = [
     actions: [{label: 'source', href: 'https://www.rootdata.com/', openInNewTab: true}],
   },
   {
+    id: 'liquid247-admin',
+    name: 'Liquid247 Admin',
+    followerCount: 12,
+    date: '2026',
+    actions: [
+      {label: 'source', href: 'https://github.com/JinBaoFs/liquid247-admin', openInNewTab: true},
+      {label: 'demo', href: 'https://liquid247-admin-gold.vercel.app/', openInNewTab: true},
+      {label: 'doc', href: '/blog/liquid247-admin-case-study', openInNewTab: true},
+    ],
+  },
+  {
     id: 'price-agent',
     name: 'Crypto Price Assistant',
     followerCount: 325,
-    date: '2026-07-13',
+    date: '2026',
     actions: [
       {label: 'demo', href: '/price-agent', openInNewTab: true},
       {label: 'doc', href: '/blog/price-agent-guide', openInNewTab: true},
