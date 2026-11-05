@@ -1,0 +1,265 @@
+export const metadata = {
+  title: "Understanding Layer 2: Rollups, Scaling, Security Models and Bridging",
+  description:
+    "A detailed guide to Ethereum Layer 2: execution and settlement, optimistic and ZK rollups, data availability, blobs, transaction finality, bridges, fees and application development.",
+  date: "2026-11-02",
+  slug: "understanding-layer-2",
+  lang: "en",
+  tags: ["web3", "ethereum", "layer2", "rollup", "blockchain", "zk"],
+  draft: false,
+}
+
+Two questions often arise when using Ethereum: why can a simple operation cost so much, and why can a bridge withdrawal take longer after a wallet reports success?
+
+Understanding **Layer 2, or L2**, requires following execution, data publication, verification and settlement together. This guide focuses on Ethereum rollups, moving from the basic architecture to practical usage and application development.
+
+---
+
+## 1. What is Layer 2?
+
+Layer 1, or L1, is the base blockchain. Ethereum mainnet maintains its own consensus, data and state, providing a settlement foundation for systems built above it.
+
+L2 moves some transaction processing outside the base layer while using base-layer protocols to constrain results. Rollups execute transactions on L2 and submit data and state commitments to Ethereum, where contracts enforce settlement rules. [Ethereum's network introduction](https://ethereum.org/layer-2/) emphasizes examining a network's data and security relationship with Ethereum.
+
+Here, execution “offchain” means **outside Ethereum L1, within the L2 system**. It does not mean that an ordinary website database determines valid outcomes.
+
+| Dimension | Ethereum L1 | An Ethereum rollup |
+| --- | --- | --- |
+| Execution | L1 execution layer | L2 execution environment |
+| Accounts and state | Ethereum mainnet | The particular L2 network |
+| Result enforcement | L1 consensus and execution rules | L1 contracts, proofs and deployment-specific conditions |
+| User experience | Direct use of mainnet resources | Shared batch costs and usually lower fees |
+
+**An address can exist on multiple EVM networks while balances, contracts and transaction histories remain separate.** Owning ETH on mainnet does not automatically fund the same address elsewhere.
+
+## 2. Why is Layer 2 useful?
+
+Blockchain throughput depends on computation, bandwidth, storage and independent verification capacity. Expanding mainnet capacity alone can increase hardware requirements and make running a node harder.
+
+L2 performs substantial execution in a separate environment and submits verifiable outcomes and necessary data to the base layer. Three mechanisms help reduce costs:
+
+1. **Separating execution and settlement:** L1 nodes do not replay every L2 application's full execution for each transaction.
+2. **Batching:** users share fixed publication and settlement costs.
+3. **Compression:** fewer bytes need to be submitted to L1.
+
+A shared ride illustrates cost sharing: passengers retain individual journeys but share part of the transportation cost. The analogy explains economics; protocol rules establish security.
+
+## 3. What makes up a rollup?
+
+Implementations can combine or separate these responsibilities:
+
+| Component | Responsibility | Important boundary |
+| --- | --- | --- |
+| Sequencer | Receives transactions, orders them, provides fast feedback | Ordering power does not inherently authorize invalid state changes |
+| Execution node | Executes transactions and maintains state | An RPC receipt does not establish completed L1 settlement |
+| Batcher | Compresses and publishes batch data | Publication and state verification can occur at different times |
+| State proposer | Submits state commitments or assertions | A commitment is initially a claim about state |
+| Challenger or prover | Disputes invalid claims or generates validity proofs | The two approaches enforce correctness differently |
+| L1 contracts | Verify, resolve disputes and enforce messages and asset release | Contract bugs and upgrade powers still matter |
+
+[Scroll's architecture documentation](https://docs.scroll.io/en/technology/) groups its design into settlement, sequencing and proving layers, providing a concrete example of this division.
+
+A simplified transaction journey looks like this:
+
+```text
+User signs a transaction
+    ↓
+Submission to L2 RPC / sequencer
+    ↓
+L2 execution and receipt
+    ↓
+Batch data publication to Ethereum
+    ↓
+Applicable proof or dispute process
+    ↓
+L1 settlement or message execution when conditions are met
+```
+
+Real systems pipeline and parallelize work; this diagram does not prescribe a universal serial ordering. The [OP Stack transaction flow](https://docs.optimism.io/op-stack/transactions/transaction-flow) describes one implementation.
+
+## 4. Optimistic rollups: enforcing results through disputes
+
+An optimistic rollup accepts proposed state results subject to challenges during a defined window. Each result does not require an accompanying validity proof first. Fault or fraud proof rules resolve disputed execution. [Ethereum's optimistic rollup documentation](https://ethereum.org/developers/docs/scaling/optimistic-rollups/) explains this approach.
+
+The basic process is:
+
+1. A proposer asserts the state resulting from a batch.
+2. Other participants obtain data and check execution.
+3. A participant challenges an incorrect assertion within the deadline.
+4. The protocol accepts or rejects the assertion and handles bonds under its rules.
+
+Security requires an operational challenge system, available data and honest participants able to submit and complete a valid challenge in time, among other assumptions.
+
+Dispute protocols differ. [Arbitrum BoLD](https://docs.arbitrum.io/how-arbitrum-works/bold/gentle-introduction), for example, provides its own bounded dispute mechanism and permissionless validation. A statement that a network “supports fraud proofs” does not establish every deployment detail.
+
+## 5. ZK rollups: validating state transitions with proofs
+
+A ZK rollup uses cryptographic proofs to show that a state transition follows specified computation rules. Generating proofs is generally more demanding than verifying them, separating substantial computation from relatively compact verification. See [Ethereum's ZK rollup documentation](https://ethereum.org/developers/docs/scaling/zk-rollups/).
+
+For a batch changing state A into state B, the proof binds the transition to the protocol's rules and inputs. A verifier can check the claim without replaying the entire computation.
+
+Three boundaries matter:
+
+- **ZK rollups do not automatically hide transactions.** Balances and transfers may remain publicly visible.
+- **A valid proof does not establish bug-free application logic.** It cannot repair flaws in contracts, circuits or the specified rules.
+- **A different dispute model does not guarantee instant withdrawals.** Batching, proving, submission, L1 confirmation and bridge conditions still take time.
+
+## 6. How do the two approaches compare?
+
+| Dimension | Optimistic rollup | ZK / validity rollup |
+| --- | --- | --- |
+| Verification | Propose results and allow disputes | Verify proofs of state transitions |
+| Key conditions | Available data and effective challenges | Correct proof systems, verifiers and data paths |
+| Computational work | Execution, monitoring and disputes | Execution, proof generation and verification |
+| Native withdrawals | Subject to dispute and bridge conditions | Subject to proof submission, confirmation and bridge conditions |
+| Virtual machine support | Implementation-specific | Implementation-specific |
+| Privacy | Not automatic | Not automatic |
+
+This compares mechanisms. Deployed networks may combine proof systems or additional verification components; evaluate their current configuration.
+
+## 7. Why do data availability and blobs matter?
+
+### A hash alone does not provide the underlying data
+
+A commitment helps check an outcome but cannot reconstruct transaction inputs or account state by itself. Data availability concerns access to the information required to verify or reconstruct state. [Ethereum's data availability documentation](https://ethereum.org/developers/docs/data-availability/) explains the problem.
+
+### What is a blob?
+
+[EIP-4844](https://eips.ethereum.org/EIPS/eip-4844) defines blob-carrying transactions for publishing data used by rollups and related systems. Blob contents are not ordinary contract storage directly readable by the EVM, and their fee mechanism differs from execution gas.
+
+Blobs support cheaper, scalable data publication but are not permanent file storage. Protocol availability windows and long-term history retention are separate concerns. Archiving, synchronization and historical queries require appropriate infrastructure.
+
+### Rollups, validiums and sidechains
+
+| Design | State verification | Data and security relationship |
+| --- | --- | --- |
+| Rollup | L1 enforcement through disputes or validity proofs | Publishes reconstruction data through L1 data mechanisms |
+| Validium | Validity proofs | Data remains outside L1, adding external availability assumptions |
+| Sidechain | Usually independent validators and consensus | Connects through bridges and relies on its own security model |
+
+Withheld data can prevent validium users from reconstructing state or exiting even when invalid transitions remain difficult to prove. See the [validium](https://ethereum.org/developers/docs/scaling/validium/) and [sidechain](https://ethereum.org/developers/docs/scaling/sidechains/) explanations. Inspect actual configurations: a technology stack may support multiple data modes.
+
+## 8. Confirmation, finality and withdrawal eligibility
+
+A wallet's success indicator usually means execution in the relevant L2 state. Further stages can follow:
+
+| Stage | Approximate meaning | Application implication |
+| --- | --- | --- |
+| Sequencer receipt | The sequencer accepted or executed the transaction | Fast interface feedback still relies on sequencer information |
+| Published data | Batch data has entered L1 | Nodes can derive the corresponding L2 chain from published inputs |
+| Finalized L1 data | The L1 block carrying data is finalized | Reduces uncertainty from the corresponding L1 reorganization |
+| Settleable state or message | Proof, dispute and bridge conditions are satisfied | Enables the applicable L1 release or message execution |
+
+Names and combinations vary. [OP Stack's finality documentation](https://docs.optimism.io/op-stack/transactions/transaction-finality) defines terms such as `unsafe`, `safe` and `finalized`. These do not directly mean that bridge funds are claimable.
+
+Choose confirmation policies by consequence: interface feedback can be quick, while large deposits, cross-chain releases and irreversible deliveries require stricter conditions.
+
+## 9. How do assets enter and leave L2?
+
+### A typical native bridge journey
+
+In a common lock-and-mint model, an L1 deposit triggers a message processed on L2, creating the corresponding balance or token representation. A withdrawal begins on L2 and proceeds through proof or dispute handling before an L1 claim. Asset handling differs by implementation.
+
+Bridging involves messages, verification and accounting across separate chains. [Ethereum's bridge documentation](https://ethereum.org/developers/docs/bridges/) explains the mechanisms and risks.
+
+### Why can a fast bridge deliver earlier?
+
+A common model uses a liquidity provider to advance funds on the destination network and settle later. Earlier delivery introduces provider liquidity, message verification or other bridge-specific dependencies.
+
+[Base's bridge guide](https://docs.base.org/base-chain/network-information/ecosystem-bridges) distinguishes standard bridges, fast bridges and messaging protocols. Check timing for the exact route rather than applying one network's withdrawal window to every L2.
+
+Before proceeding, verify source and destination networks, token contracts, expected proceeds and gas for the next step. Some platforms support direct withdrawal to L2, but support must be checked for the particular asset and network.
+
+## 10. What makes up an L2 transaction fee?
+
+A conceptual cost breakdown is:
+
+```text
+User's L2 transaction fee
+≈ L2 execution cost
++ allocated data publication cost
++ other implementation-specific charges
+```
+
+This is not a universal quotation formula. The [OP Mainnet fee documentation](https://docs.optimism.io/op-stack/transactions/fees), for example, describes execution, L1 data and applicable operator fee components, with rules evolving through upgrades.
+
+Compression, L1 data demand, L2 congestion and transaction complexity affect charges. Transfers, swaps and contract deployments consume different resources; compare similar operations.
+
+For a hypothetical example, sharing six fee units across 300 operations gives an average fixed allocation of 0.02 units. Actual charging can depend on bytes, execution and protocol parameters rather than equal division between users.
+
+## 11. What does inheriting Ethereum's security require?
+
+Evaluate the deployed system across several dimensions:
+
+1. **Proofs and disputes:** which mechanisms are live, and who can propose, prove or challenge?
+2. **Data:** where is reconstruction data published, and what happens if it is withheld?
+3. **Upgrades:** who can replace verifiers or bridges, with what delays and exit opportunities?
+4. **Sequencer failures:** what usable alternatives exist during outages or censorship?
+5. **Exits:** what parties, tools, costs and timing does withdrawal require?
+
+[OP Stack's privileged roles documentation](https://docs.optimism.io/op-stack/protocol/privileged-roles) describes upgrade and pause powers. Its [forced transaction guide](https://docs.optimism.io/op-stack/transactions/forced-transaction) explains bypassing the sequencer. Such mechanisms still have practical requirements and delays.
+
+Assess the rollup protocol, bridge, application contracts and wallet approvals separately. Base-layer settlement does not repair a vulnerable lending application.
+
+## 12. Concrete implementations to study
+
+These examples provide technical reading paths without ranking safety or returns:
+
+| Network | Useful focus | Official starting point |
+| --- | --- | --- |
+| Arbitrum One | Nitro execution and BoLD disputes | [Inside Arbitrum Nitro](https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro) |
+| OP Mainnet | OP Stack derivation, finality and fees | [OP Stack documentation](https://docs.optimism.io/op-stack/transactions/transaction-flow) |
+| Scroll | Sequencing, proving and Ethereum settlement | [Scroll Architecture](https://docs.scroll.io/en/technology/) |
+
+Distinguish **a technology stack, a network and its deployment configuration**. Shared software does not establish identical proofs, data availability, upgrade powers or bridge parameters.
+
+## 13. Building applications on L2
+
+### Verify the details of EVM compatibility
+
+Many Solidity tools are reusable, but inspect opcode behavior, precompiles, fee estimation and system contract differences. RPC capabilities, log query limits and indexing infrastructure may also vary. The [Nitro documentation](https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro) offers one execution example; use each target network's own compatibility guidance.
+
+### Include networks in your data model
+
+Token symbols alone cannot identify assets. Useful identifiers include:
+
+```text
+Asset:       chainId + tokenContractAddress
+Transaction: chainId + transactionHash
+Account:     chainId + accountAddress
+```
+
+Represent native gas assets separately. Tokens with identical names can have different issuers or bridge origins.
+
+### Treat cross-chain messages as asynchronous work
+
+Cross-layer messages cannot be handled as a single synchronous call across networks. Track the source transaction, destination message, current stage and failure reason, with retries, deduplication, timeouts and notifications.
+
+An order might move through submitted, source confirmed, destination pending, destination executed and exception states. Source-chain success establishes only part of the workflow.
+
+### Test network failure conditions
+
+Cover RPC timeouts, sequencer outages, duplicate callbacks, transaction replacements, reorganizations, insufficient gas and delayed messages. Complete entry, application use and exit on a testnet.
+
+## 14. Common misconceptions
+
+| Claim | More accurate interpretation |
+| --- | --- |
+| Every cheap chain is an L2 | Inspect settlement, proofs and data architecture |
+| An L2 is simply a centralized server | A sequencer may be centralized while protocol rules constrain valid states; actual powers still matter |
+| Every L2 uses ETH for gas | The gas asset depends on network configuration |
+| L2 success immediately establishes L1 acceptance | Receipts, data finality and settlement eligibility differ |
+| ZK hides balances automatically | Privacy requires dedicated design |
+| EVM compatibility removes the need for testing | Execution, fees, system contracts and infrastructure require verification |
+| L2 adoption guarantees token appreciation | Token rights, supply and value capture require separate analysis |
+
+## 15. A practical learning sequence
+
+1. Understand Ethereum accounts, transactions, gas and finality.
+2. Observe a testnet L2 transaction and its L1 data publication.
+3. Read one dispute protocol and one validity-proof workflow.
+4. Complete bridge deposit, message processing and withdrawal.
+5. Build a tool showing transaction stages.
+6. Analyze a network's permissions, data and exit conditions.
+
+When evaluating an L2, ask: **Who executes transactions? Where is the data? How are results verified? How can users exit during failures?** Answer these questions against deployed mechanisms to understand both performance and security assumptions.
