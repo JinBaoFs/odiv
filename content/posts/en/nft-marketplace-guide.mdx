@@ -1,0 +1,33 @@
+export const metadata = {
+  title: "oDiv NFT Marketplace Guide",
+  description: "Connect to Sepolia with RainbowKit to browse, buy, list, and mint NFTs from the oDiv blog.",
+  date: "2026-12-04",
+  slug: "nft-marketplace-guide",
+  lang: "en",
+  tags: ["Web3", "NFT", "RainbowKit", "Sepolia"],
+}
+
+[Open the NFT marketplace](/en/projects/nft-marketplace) · [Read the contract reference](/en/blog/nft-marketplace-contracts)
+
+## Using the marketplace
+
+1. Open oDiv NFT Marketplace from Projects. The Market view shows currently purchasable NFTs without a wallet connection.
+2. Connect through RainbowKit. If the wallet is on another network, select Switch to Sepolia. Transactions use Sepolia test ETH.
+3. Enter an ETH price and select List in My assets. When the marketplace needs approval to transfer the NFT, sign the approval first, then sign the listing once approval confirms.
+4. Buy another seller’s NFT in Market or cancel your own listing in My assets. The transaction link opens its confirmation status.
+5. The collection owner can mint from an existing IPFS or HTTPS metadata URI. To upload new metadata, choose an image, enter a name, and provide a temporary Pinata upload JWT. Leaving the recipient blank uses the connected wallet.
+
+## Running locally
+
+Run `pnpm install` and `pnpm dev` in the oDiv root, then open `/en/projects/nft-marketplace`.
+
+| Public environment variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Enables WalletConnect methods such as QR codes. Browser-injected wallets are available with the value unset. |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | Overrides the default Sepolia public RPC. |
+| `NEXT_PUBLIC_NFT_ADDRESS` and `NEXT_PUBLIC_MARKET_ADDRESS` | Override both default Sepolia contracts. The marketplace must be bound to the configured NFT collection. |
+| `NEXT_PUBLIC_IPFS_GATEWAY` | Sets the preferred IPFS gateway. The default is Pinata’s public gateway, with `https://ipfs.io` as a fallback. |
+
+Put public variables in `.env.local`. Restart the dev server or rebuild the deployment after changing them. The temporary Pinata JWT is entered in the mint form and sent directly from the browser to Pinata.
+
+The page reads listings and assets in batches using the contract counters. Read volume grows with the collection and listing history. Cards still show the token ID if metadata cannot be loaded.

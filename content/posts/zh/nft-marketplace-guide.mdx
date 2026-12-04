@@ -1,0 +1,33 @@
+export const metadata = {
+  title: "oDiv NFT 市场项目指南",
+  description: "在 oDiv 博客中使用 RainbowKit 连接 Sepolia，浏览、购买、上架和铸造 NFT。",
+  date: "2026-12-04",
+  slug: "nft-marketplace-guide",
+  lang: "zh",
+  tags: ["Web3", "NFT", "RainbowKit", "Sepolia"],
+}
+
+[打开 NFT 市场](/zh/projects/nft-marketplace) · [查看合约文档](/zh/blog/nft-marketplace-contracts)
+
+## 使用市场
+
+1. 在「项目」打开 oDiv NFT Marketplace。「市场」页可以直接查看当前可购买的 NFT。
+2. 通过 RainbowKit 连接钱包。如钱包当前在其他网络，点击「切换至 Sepolia」。链上写入使用 Sepolia 测试 ETH。
+3. 在「我的资产」输入 ETH 价格并上架。首次上架某个 NFT 时，若市场还没有转移权限，先签名授权，等交易确认后再签名上架。
+4. 在「市场」购买其他卖家的 NFT，或在「我的资产」取消自己的挂单。提交后可通过交易链接查看确认状态。
+5. 集合管理员可在「铸造」粘贴已有的 IPFS 或 HTTPS 元数据 URI，也可以选择图片并填写名称，通过临时 Pinata 上传 JWT 上传图片和元数据。接收地址留空时使用当前钱包。
+
+## 本地运行
+
+在 oDiv 根目录运行 `pnpm install` 和 `pnpm dev`，然后打开 `/zh/projects/nft-marketplace`。
+
+| 公开环境变量 | 用途 |
+| --- | --- |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | 配置 WalletConnect 扫码等连接方式。留空时，可使用浏览器注入钱包。 |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | 覆盖默认的 Sepolia 公共 RPC。 |
+| `NEXT_PUBLIC_NFT_ADDRESS` 与 `NEXT_PUBLIC_MARKET_ADDRESS` | 一起覆盖默认的 Sepolia 合约地址。市场合约须绑定所配置的 NFT 合集。 |
+| `NEXT_PUBLIC_IPFS_GATEWAY` | 指定优先使用的 IPFS 网关。默认先用 Pinata 公共网关，失败时尝试 `https://ipfs.io`。 |
+
+公开环境变量可放入 `.env.local`。修改后重启开发服务器，或重新构建部署产物。Pinata JWT 在铸造表单中临时输入，由浏览器直接发送给 Pinata。
+
+市场和资产列表按合约计数器分批读取，适合当前小型测试合集。合集和订单历史增长时，读取量也会增加。元数据读取失败时，卡片仍会显示 Token ID。

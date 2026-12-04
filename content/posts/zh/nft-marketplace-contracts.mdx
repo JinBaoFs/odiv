@@ -1,0 +1,38 @@
+export const metadata = {
+  title: "oDiv NFT 市場合约文档",
+  description: "记录 Sepolia 部署、MyNft 铸造接口、Marketplace 订单校验和 ETH 结算流程。",
+  date: "2026-12-04",
+  slug: "nft-marketplace-contracts",
+  lang: "zh",
+  tags: ["Solidity", "Foundry", "ERC-721", "Sepolia"],
+}
+
+[打开 NFT 市场](/zh/projects/nft-marketplace) · [查看项目指南](/zh/blog/nft-marketplace-guide)
+
+## Sepolia 部署
+
+默认部署来自 `test_0309/broadcast` 的 Foundry 记录，链 ID 为 `11155111`，市场部署区块为 `12268278`。
+
+| 合约 | 地址 |
+| --- | --- |
+| `MyNft` | [0xa6abf98ac685e4b427fd26804b4dfec29428d79f](https://sepolia.etherscan.io/address/0xa6abf98ac685e4b427fd26804b4dfec29428d79f) |
+| `Marketplace` | [0xcb313530a35b0d3ef2ebdeab7964b35d3fcdf43d](https://sepolia.etherscan.io/address/0xcb313530a35b0d3ef2ebdeab7964b35d3fcdf43d) |
+
+## MyNft
+
+`src/MyNft.sol` 基于 OpenZeppelin 的 `ERC721URIStorage` 和 `Ownable`。合集名称为 `oDivNft`，符号为 `ODNFT`。管理员通过 `safeMint(to, uri)` 铸造并保存元数据 URI。Token ID 从 1 开始，由 `nextTokenId()` 记录下一个编号。已有 Token 的转移会递增 `transferVersion(tokenId)`。
+
+## Marketplace
+
+`src/Marketplace.sol` 在构造时绑定一个 NFT 合集。上架后 NFT 仍由卖家持有，市场依靠 ERC-721 授权完成成交转移。
+
+| 函数 | 行为 |
+| --- | --- |
+| `list(tokenId, price)` | 核对持有人、市场授权和非零 wei 价格，保存转移版本并触发 `Listed`。仍可成交的订单阻止重复上架，失效订单可由新挂单替换。 |
+| `cancel(listingId)` | 订单卖家取消 Active 订单，清除该 Token 的活跃订单索引并触发 `Cancelled`。 |
+| `buy(listingId)` | 校验支付金额等于挂单价，且订单仍可购买。标记成交后将 NFT 转给买家、将 ETH 付给卖家，并触发 `Purchased`。任何一步失败都会回滚整个交易。 |
+| `isPurchasable(listingId)` | 核对 Active 状态、转移版本、当前持有人以及市场授权。撤销授权会使订单暂时不可购买，转移导致的版本变化会让原单失效，即使 NFT 转回原卖家。 |
+
+`listings(id)` 返回 Token ID、卖家、价格、状态和转移版本。`nextListingId()` 提供订单编号上界，`activeListingId(tokenId)` 用于查询单个 Token 的当前订单索引。所有状态变更使用 `ReentrancyGuard`。
+
+在 `test_0309` 根目录可运行 `forge test --match-contract MarketplaceTest`，检查成交结算、下架后重挂、价格校验、授权撤回、转移失效及重复上架等行为。

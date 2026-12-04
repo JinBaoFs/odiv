@@ -3,3 +3,8 @@ allowBuilds:
   '@swc/core': set this to true or false
   sharp: set this to true or false
   unrs-resolver: set this to true or false
+
+packageExtensions:
+  'pino@7.11.0':
+    dependencies:
+      pino-pretty: ^7.6.0

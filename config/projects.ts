@@ -7,7 +7,7 @@ export type ProjectAction = {
 };
 
 export type ProjectItem = {
-  id: 'chaincatcher' | 'rootdata' | 'liquid247-admin' | 'price-agent' | 'fomo-tool' | 'image-compressor' | 'dialect-world-dapp' | 'atb-dapp' | 'zz-admin';
+  id: 'chaincatcher' | 'rootdata' | 'liquid247-admin' | 'nft-marketplace' | 'price-agent' | 'fomo-tool' | 'image-compressor' | 'dialect-world-dapp' | 'atb-dapp' | 'zz-admin';
   name: string;
   followerCount: number;
   date: string;
@@ -44,6 +44,16 @@ export const projects: ProjectItem[] = [
       {label: 'source', href: 'https://github.com/JinBaoFs/liquid247-admin', openInNewTab: true},
       {label: 'demo', href: 'https://liquid247-admin-gold.vercel.app/', openInNewTab: true},
       {label: 'doc', href: '/blog/liquid247-admin-case-study', openInNewTab: true},
+    ],
+  },
+  {
+    id: 'nft-marketplace',
+    name: 'oDiv NFT Marketplace',
+    followerCount: 0,
+    date: '2026',
+    actions: [
+      {label: 'demo', href: '/projects/nft-marketplace', openInNewTab: false},
+      {label: 'doc', href: '/blog/nft-marketplace-guide', openInNewTab: false},
     ],
   },
   {

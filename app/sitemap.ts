@@ -7,6 +7,7 @@ const staticPages = [
   {path: '', changeFrequency: 'weekly' as const, priority: 1},
   {path: '/blog', changeFrequency: 'weekly' as const, priority: 0.9},
   {path: '/projects', changeFrequency: 'monthly' as const, priority: 0.7},
+  {path: '/projects/nft-marketplace', changeFrequency: 'monthly' as const, priority: 0.6},
   {path: '/about', changeFrequency: 'monthly' as const, priority: 0.7},
   {path: '/image-compressor', changeFrequency: 'monthly' as const, priority: 0.6},
   {path: '/fomo-tool', changeFrequency: 'monthly' as const, priority: 0.6},

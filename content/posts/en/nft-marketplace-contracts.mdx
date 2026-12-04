@@ -1,0 +1,38 @@
+export const metadata = {
+  title: "oDiv NFT Marketplace Contract Reference",
+  description: "Sepolia deployment, MyNft minting, Marketplace listing validation, and ETH settlement.",
+  date: "2026-12-04",
+  slug: "nft-marketplace-contracts",
+  lang: "en",
+  tags: ["Solidity", "Foundry", "ERC-721", "Sepolia"],
+}
+
+[Open the NFT marketplace](/en/projects/nft-marketplace) · [Read the project guide](/en/blog/nft-marketplace-guide)
+
+## Sepolia deployment
+
+The default deployment comes from the Foundry records in `test_0309/broadcast`. The chain ID is `11155111` and the marketplace deployment block is `12268278`.
+
+| Contract | Address |
+| --- | --- |
+| `MyNft` | [0xa6abf98ac685e4b427fd26804b4dfec29428d79f](https://sepolia.etherscan.io/address/0xa6abf98ac685e4b427fd26804b4dfec29428d79f) |
+| `Marketplace` | [0xcb313530a35b0d3ef2ebdeab7964b35d3fcdf43d](https://sepolia.etherscan.io/address/0xcb313530a35b0d3ef2ebdeab7964b35d3fcdf43d) |
+
+## MyNft
+
+`src/MyNft.sol` uses OpenZeppelin’s `ERC721URIStorage` and `Ownable`. The collection name is `oDivNft` and its symbol is `ODNFT`. The owner calls `safeMint(to, uri)` to mint and store a metadata URI. Token IDs start at 1, and `nextTokenId()` returns the next ID. Transferring an existing token increments its `transferVersion(tokenId)`.
+
+## Marketplace
+
+`src/Marketplace.sol` is bound to one NFT collection at deployment. Sellers retain custody while listed, and the marketplace uses ERC-721 approval to transfer sold NFTs.
+
+| Function | Behavior |
+| --- | --- |
+| `list(tokenId, price)` | Checks ownership, marketplace approval, and a nonzero price in wei. It records the transfer version and emits `Listed`. A purchasable listing blocks duplicates. An unavailable listing can be replaced. |
+| `cancel(listingId)` | Lets the seller cancel an Active listing, clears the token’s active listing index, and emits `Cancelled`. |
+| `buy(listingId)` | Requires exact payment and a purchasable listing. It marks the listing sold, transfers the NFT to the buyer, pays the seller, and emits `Purchased`. Any failed step reverts the transaction. |
+| `isPurchasable(listingId)` | Checks Active status, transfer version, current ownership, and approval. Revoking approval makes the order temporarily unavailable. A transfer invalidates the original listing even if the NFT returns to its seller. |
+
+`listings(id)` returns the token ID, seller, price, status, and transfer version. `nextListingId()` gives the upper bound for listing IDs, and `activeListingId(tokenId)` returns a token’s current listing index. All marketplace writes use `ReentrancyGuard`.
+
+From the `test_0309` root, run `forge test --match-contract MarketplaceTest` to check settlement, cancellation and relisting, price validation, revocation, transfer invalidation, and duplicate listings.
